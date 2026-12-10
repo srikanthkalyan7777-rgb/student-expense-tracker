@@ -1,5 +1,7 @@
 /* Load in index.html BEFORE script.js (uncomment the <script> tag). */
-const API = "http://localhost:3000/api";
+const API = (["localhost", "127.0.0.1"].includes(location.hostname) && location.port !== "3000")
+  ? "http://localhost:3000/api"
+  : "/api";
 let TOKEN = localStorage.getItem("token");
 
 async function api(path, method = "GET", body) {
