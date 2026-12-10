@@ -1,0 +1,28 @@
+/* Load in index.html BEFORE script.js (uncomment the <script> tag). */
+const API = "http://localhost:3000/api";
+let TOKEN = localStorage.getItem("token");
+
+async function api(path, method = "GET", body) {
+  const r = await fetch(API + path, {
+    method,
+    headers: { "Content-Type": "application/json",
+      ...(TOKEN ? { Authorization: "Bearer " + TOKEN } : {}) },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || "Request failed");
+  return data;
+}
+
+// Login example
+async function login(email, password) {
+  const { token } = await api("/auth/login", "POST", { email, password });
+  TOKEN = token; localStorage.setItem("token", token);
+}
+
+// In saveTx() (script.js), send the form to the server instead of S.tx.push(...):
+// await api("/transactions", "POST",
+//   { type, amount: a, category: cat, date: d, payment: pay, description: desc });
+// In the Transaction History view, load rows with:
+// S.tx = (await api("/transactions")).map(x => ({ ...x, amt: x.amount, cat: x.category,
+//   desc: x.description, pay: x.payment }));
