@@ -3,14 +3,16 @@ const cors = require("cors");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const db = require("./db");
+const path = require("path");
 const app = express();
 const SECRET = process.env.JWT_SECRET || "change-me-in-production";
 const CATS = ["Food","Transportation","Education","Shopping","Entertainment","Hostel","Bills","Healthcare","Other"];
 const SRC = ["Pocket money","Scholarship","Part-time work","Freelancing","Other income"];
 const PAY = ["Cash","UPI","Card","Bank transfer"];
 app.use(cors());
-app.use(express.json({ limit: "100kb" }));
-
+app.use(express.json({ limit: "100kb" }));const path = require("path");
+// Serve the frontend (index.html, style.css, script.js) from ../frontend
+app.use(express.static(path.join(__dirname, "..", "frontend")));// Serve the frontend (index.html, style.css, script.js) from ../frontend
 // ---------- auth middleware ----------
 function auth(req, res, next) {
   const h = req.headers.authorization || "";
@@ -112,5 +114,13 @@ app.put("/api/settings", auth, (req, res) => {
   res.json({ ok: true });
 });
 
+app.use((e, _req, res, _next) => res.status(500).json({ error: "Server error"}));
+// Unknown API routes return JSON instead of an HTML 404 page
+app.use("/api", (_req, res) => res.status(404).json({ error: "Not found" }));
+
+// Any other path returns the app's home page
+app.get("*", (_req, res) =>
+  res.sendFile(path.join(__dirname, "..", "frontend", "index.html")));
+
 app.use((e, _req, res, _next) => res.status(500).json({ error: "Server error" }));
-app.listen(process.env.PORT || 3000, () => console.log("API running on port " + (process.env.PORT || 3000)));
+app.listen(process.env.PORT || 3000, () => console.log("App running at http://localhost:" + (process.env.PORT || 3000)));
